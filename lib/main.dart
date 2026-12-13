@@ -8,6 +8,10 @@ class Student {
   const Student({required this.name, required this.course,
       required this.yearLevel, required this.email});
 }
+// Customization: one avatar color per student, picked from this list
+const List<Color> avatarColors = [
+  Colors.teal, Colors.orange, Colors.purple, Colors.blue, Colors.pink,
+];
 
 const List<Student> students = [
   Student(name: 'Marsha Rosenhart', course: 'BS Nursing', yearLevel: 3, email: 'marsha.rosenhart@spdm.edu'),
@@ -25,7 +29,7 @@ class DirectoryApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          colorSchemeSeed: Colors.teal, // Customization 1: teal theme seed color
+          colorSchemeSeed: Colors.deepOrange, // Customization 1: teal theme seed color
           useMaterial3: true,
         ),
         home: const DirectoryScreen(),
@@ -74,6 +78,7 @@ class SectionHeader extends StatelessWidget {
 }
 
 // Stateless: it renders one Student passed in; new data means the parent rebuilds it.
+// Stateless: it renders one Student passed in; new data means the parent rebuilds it.
 class StudentCard extends StatelessWidget {
   final Student student;
   const StudentCard({super.key, required this.student});
@@ -82,19 +87,20 @@ class StudentCard extends StatelessWidget {
     final c = Theme.of(context).colorScheme;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      elevation: 3, // Customization 4: stronger card shadow
+      elevation: 3, // Customization: stronger card shadow
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16)), // Customization 5: rounded corners
+          borderRadius: BorderRadius.circular(16)), // Customization: rounded corners
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
             CircleAvatar(
               radius: 28,
-              backgroundColor: c.primary, // Customization 6: avatar color from theme
+              // Customization: avatar color varies per student
+              backgroundColor: avatarColors[student.name.length % avatarColors.length],
               child: Text(student.name[0],
-                  style: TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.bold, color: c.onPrimary)),
+                  style: const TextStyle(
+                      fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -103,7 +109,7 @@ class StudentCard extends StatelessWidget {
                 children: [
                   Text(student.name,
                       style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold)), // Customization 7: name TextStyle
+                          fontSize: 18, fontWeight: FontWeight.bold)), // Customization: name TextStyle
                   Text(student.course),
                   const SizedBox(height: 6),
                   InfoRow(icon: Icons.school, text: 'Year ${student.yearLevel}'),
@@ -117,7 +123,6 @@ class StudentCard extends StatelessWidget {
     );
   }
 }
-
 // Stateless: it just shows the icon and text it is given.
 class InfoRow extends StatelessWidget {
   final IconData icon;
