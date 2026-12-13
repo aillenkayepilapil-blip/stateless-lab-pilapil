@@ -18,38 +18,41 @@ const List<Student> students = [
   Student(name: 'Aderyn Tywyll', course: 'BS Business Administration', yearLevel: 3, email: 'aderyn.tywyll@spdm.edu'),
   Student(name: "Marguerite MArtin", course: "BS Computer Science", yearLevel: 2, email: "marguerite.martin@spdm.edu")
 ];
-
 // Stateless: it builds the app from fixed config and never changes by itself.
 class DirectoryApp extends StatelessWidget {
   const DirectoryApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-        home: Scaffold(
-          body: Center(child: Text('${students.length} students loaded')),
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorSchemeSeed: Colors.teal, // Customization 1: teal theme seed color
+          useMaterial3: true,
         ),
+        home: const DirectoryScreen(),
       );
-}
-// Stateless: it builds the app from fixed config and never changes by itself.
-class DirectoryApp extends StatelessWidget {
-  const DirectoryApp({super.key});
-  @override
-  Widget build(BuildContext context) =>
-      const MaterialApp(home: DirectoryScreen());
 }
 
 // Stateless: the screen shows hard-coded data, so nothing on it changes.
 class DirectoryScreen extends StatelessWidget {
   const DirectoryScreen({super.key});
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Campus Directory')),
-        body: ListView(
-          children: [
-            const SectionHeader(title: 'Students'),
-            for (final s in students) StudentCard(student: s),
-          ],
-        ),
-      );
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Campus Directory'),
+        backgroundColor: c.primary, // Customization 2: colored AppBar
+        foregroundColor: c.onPrimary,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16), // Customization 3: roomier list padding
+        children: [
+          const SectionHeader(title: 'Students'),
+          for (final s in students) StudentCard(student: s),
+        ],
+      ),
+    );
+  }
 }
 
 // Stateless: it only displays the title it receives through its constructor.
@@ -75,29 +78,44 @@ class StudentCard extends StatelessWidget {
   final Student student;
   const StudentCard({super.key, required this.student});
   @override
-  Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              CircleAvatar(child: Text(student.name[0])),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(student.name,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                    Text(student.course),
-                    InfoRow(icon: Icons.school, text: 'Year ${student.yearLevel}'),
-                    InfoRow(icon: Icons.email, text: student.email),
-                  ],
-                ),
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 3, // Customization 4: stronger card shadow
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16)), // Customization 5: rounded corners
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: c.primary, // Customization 6: avatar color from theme
+              child: Text(student.name[0],
+                  style: TextStyle(
+                      fontSize: 22, fontWeight: FontWeight.bold, color: c.onPrimary)),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(student.name,
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.bold)), // Customization 7: name TextStyle
+                  Text(student.course),
+                  const SizedBox(height: 6),
+                  InfoRow(icon: Icons.school, text: 'Year ${student.yearLevel}'),
+                  InfoRow(icon: Icons.email, text: student.email),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
 
 // Stateless: it just shows the icon and text it is given.
@@ -106,11 +124,14 @@ class InfoRow extends StatelessWidget {
   final String text;
   const InfoRow({super.key, required this.icon, required this.text});
   @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          Icon(icon, size: 16),
-          const SizedBox(width: 6),
-          Expanded(child: Text(text)),
-        ],
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Row(
+          children: [
+            Icon(icon, size: 16),
+            const SizedBox(width: 6), // small gap between icon and text
+            Expanded(child: Text(text)),
+          ],
+        ),
       );
 }
